@@ -1,0 +1,132 @@
+{% extends "otree/BaseAdminRegular.html" %}
+
+{% block head_title %}{{ title }}{% endblock %}
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+  <div class="row">
+
+    <div class="col-md-9">
+      <div class="list-group">
+        {% for s in session_info %}
+          {% if s.name == 'telephone' %}
+            <div class="list-group-item session-config">
+              <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:0.75rem;">
+                <div style="font-weight:600;">{{ s.display_name }}</div>
+                <div style="display:flex; align-items:center; gap:0.5rem;">
+                  <label for="telephone-players" style="margin:0; color:#666; font-size:0.9rem;">Players</label>
+                  <select id="telephone-players" class="form-select form-select-sm" style="width:auto;">
+                    <option value="1">1</option>
+                    <option value="2">2</option>
+                    <option value="3">3</option>
+                    <option value="4" selected>4</option>
+                    <option value="5">5</option>
+                    <option value="6">6</option>
+                    <option value="7">7</option>
+                    <option value="8">8</option>
+                  </select>
+                  <button type="button" id="telephone-start" class="btn btn-primary btn-sm">
+                    Start
+                  </button>
+                </div>
+              </div>
+            </div>
+          {% else %}
+            <a href="{{ s.url }}" class="list-group-item session-config">
+              {{ s.display_name }}
+            </a>
+          {% endif %}
+        {% endfor %}
+      </div>
+
+      <div id="telephone-create-status" class="alert alert-info mt-3" style="display:none;">
+        Creating session…
+        <div id="telephone-create-progress" class="mt-1" style="font-style:italic; font-size:0.9rem;"></div>
+      </div>
+      <div id="telephone-create-error" class="alert alert-danger mt-3" style="display:none;"></div>
+    </div>
+    <div class="col-md-3 card bg-light">
+      <div class="card-body">
+        {% if otreehub_url %}
+          <div class="alert alert-secondary" role="alert">
+            Download this project on <a href="{{ otreehub_url }}">oTree Hub</a>.
+          </div>
+        {% endif %}
+        <div>
+          {{ intro_html|safe }}
+        </div>
+        {% if is_debug %}
+          <div>
+            To add to this list, create a new session config.
+          </div>
+        {% endif %}
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    (function () {
+      const startBtn = document.getElementById('telephone-start');
+      const playersSelect = document.getElementById('telephone-players');
+      const statusEl = document.getElementById('telephone-create-status');
+      const progressEl = document.getElementById('telephone-create-progress');
+      const errorEl = document.getElementById('telephone-create-error');
+      if (!startBtn || !playersSelect) return;
+
+      startBtn.addEventListener('click', function () {
+        const n = parseInt(playersSelect.value, 10);
+        errorEl.style.display = 'none';
+        errorEl.textContent = '';
+        statusEl.style.display = 'block';
+        progressEl.textContent = '';
+        startBtn.disabled = true;
+
+        const wsScheme = window.location.protocol === 'https:' ? 'wss' : 'ws';
+        const socket = new WebSocket(wsScheme + '://' + window.location.host + '/create_session');
+
+        socket.onopen = function () {
+          socket.send(JSON.stringify({
+            session_config: 'telephone',
+            num_participants: String(n),
+            room_name: '',
+          }));
+        };
+
+        socket.onmessage = function (message) {
+          const data = JSON.parse(message.data);
+          if (data.progress) {
+            progressEl.textContent = data.progress;
+          } else if (data.traceback) {
+            statusEl.style.display = 'none';
+            errorEl.textContent = data.error || 'Failed to create session.';
+            const pre = document.createElement('pre');
+            pre.textContent = data.traceback;
+            errorEl.appendChild(pre);
+            errorEl.style.display = 'block';
+            startBtn.disabled = false;
+          } else if (data.validation_errors) {
+            statusEl.style.display = 'none';
+            errorEl.textContent = JSON.stringify(data.validation_errors);
+            errorEl.style.display = 'block';
+            startBtn.disabled = false;
+          } else if (data.session_url) {
+            window.location.href = data.session_url;
+          } else {
+            statusEl.style.display = 'none';
+            errorEl.textContent = 'Unexpected error: ' + message.data;
+            errorEl.style.display = 'block';
+            startBtn.disabled = false;
+          }
+        };
+
+        socket.onerror = function () {
+          statusEl.style.display = 'none';
+          errorEl.textContent = 'Could not connect to create a session.';
+          errorEl.style.display = 'block';
+          startBtn.disabled = false;
+        };
+      });
+    })();
+  </script>
+{% endblock %}

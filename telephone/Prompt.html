@@ -1,0 +1,23 @@
+{{ block title }}Your prompt{{ endblock }}
+{{ block content }}
+
+<link rel="stylesheet" href="{{ static 'telephone/style.css' }}">
+
+<div class="phone-shell">
+    <div class="phone-lab-ribbon" aria-hidden="true"></div>
+    <div class="phone-card">
+        <div class="phone-kicker">Pass 1 of {{ n_players }}</div>
+        <h2>Start a chain</h2>
+        <p>
+            Type something fun for the next person to draw
+            ({{ n_players }} players in your group).
+        </p>
+        <p class="phone-hint">Keep it short — a noun, a scene, or a silly phrase.</p>
+
+        {{ formfields }}
+        {{ next_button }}
+    </div>
+    <div class="phone-lab-ribbon-bottom" aria-hidden="true"></div>
+</div>
+
+{{ endblock }}

@@ -1,0 +1,51 @@
+{{ block title }}The chains{{ endblock }}
+{{ block content }}
+
+<link rel="stylesheet" href="{{ static 'telephone/style.css' }}">
+
+<div class="phone-shell">
+    <div class="phone-lab-ribbon phone-lab-ribbon-wide" aria-hidden="true"></div>
+    <div class="phone-card phone-results">
+        <div class="phone-kicker">Reveal time</div>
+        <h2>How the messages changed</h2>
+        <p class="phone-note">Your chain is highlighted. Scroll to see everyone’s.</p>
+
+        {{ for chain in chains }}
+            <section class="phone-chain {{ if chain.starter_id == my_id }}phone-chain-mine{{ endif }}">
+                <h3>
+                    Player {{ chain.starter_id }}’s chain
+                    {{ if chain.starter_id == my_id }}<span class="phone-badge">yours</span>{{ endif }}
+                </h3>
+
+                <ol class="phone-timeline">
+                    {{ for step in chain.steps }}
+                        <li class="phone-timeline-item phone-kind-{{ step.kind }}">
+                            <div class="phone-timeline-label">
+                                {{ if step.kind == 'prompt' }}
+                                    Prompt
+                                {{ elif step.kind == 'drawing' }}
+                                    Drawing
+                                {{ else }}
+                                    Guess
+                                {{ endif }}
+                                <span class="phone-author">· Player {{ step.author }}</span>
+                            </div>
+                            <div class="phone-timeline-body">
+                                {{ if step.kind == 'drawing' }}
+                                    <img src="{{ step.content }}" alt="Drawing">
+                                {{ else }}
+                                    <p>{{ step.content }}</p>
+                                {{ endif }}
+                            </div>
+                        </li>
+                    {{ endfor }}
+                </ol>
+            </section>
+        {{ endfor }}
+
+        {{ next_button }}
+    </div>
+    <div class="phone-lab-ribbon-bottom" aria-hidden="true"></div>
+</div>
+
+{{ endblock }}

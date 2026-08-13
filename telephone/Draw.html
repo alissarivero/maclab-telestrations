@@ -1,0 +1,120 @@
+{{ block title }}Draw{{ endblock }}
+{{ block content }}
+
+<link rel="stylesheet" href="{{ static 'telephone/style.css' }}">
+
+<div class="phone-shell">
+    <div class="phone-lab-ribbon phone-lab-ribbon-wide" aria-hidden="true"></div>
+    <div class="phone-card">
+        <p class="phone-meta">Chain from Player {{ starter_id }} · step {{ step }}</p>
+        <h2>{{ prior.label }}</h2>
+        <p class="phone-hint">You have {{ draw_seconds }} seconds to draw.</p>
+
+        {{ if prior.type == 'text' }}
+            <div class="phone-prompt-banner">{{ prior.content }}</div>
+        {{ else }}
+            <div class="phone-prior-art">
+                <img src="{{ prior.content }}" alt="Previous drawing">
+            </div>
+        {{ endif }}
+
+        <div class="phone-studio" id="draw-studio">
+            <div class="phone-studio-row">
+                <span class="phone-studio-label">Tools</span>
+                <div class="phone-tool-group" role="group" aria-label="Drawing tools">
+                    <button type="button" class="phone-tool" data-tool="pencil" title="Pencil">
+                        <span class="phone-tool-icon phone-tool-pencil" aria-hidden="true"></span>
+                        Pencil
+                    </button>
+                    <button type="button" class="phone-tool" data-tool="marker" title="Marker">
+                        <span class="phone-tool-icon phone-tool-marker" aria-hidden="true"></span>
+                        Marker
+                    </button>
+                    <button type="button" class="phone-tool" data-tool="bucket" title="Paint bucket">
+                        <span class="phone-tool-icon phone-tool-bucket" aria-hidden="true"></span>
+                        Fill
+                    </button>
+                    <button type="button" class="phone-tool" data-tool="eraser" title="Eraser">
+                        <span class="phone-tool-icon phone-tool-eraser" aria-hidden="true"></span>
+                        Eraser
+                    </button>
+                </div>
+            </div>
+
+            <div class="phone-studio-row">
+                <span class="phone-studio-label">Colors</span>
+                <div class="phone-color-tray" role="group" aria-label="Colors">
+                    <span class="phone-color-current" title="Current color"></span>
+                    <button type="button" class="phone-swatch" data-color="#014994" style="--swatch:#014994" title="Navy" aria-label="Navy"></button>
+                    <button type="button" class="phone-swatch" data-color="#ff832e" style="--swatch:#ff832e" title="Orange" aria-label="Orange"></button>
+                    <button type="button" class="phone-swatch" data-color="#e85400" style="--swatch:#e85400" title="Vermillion" aria-label="Vermillion"></button>
+                    <button type="button" class="phone-swatch" data-color="#ee871f" style="--swatch:#ee871f" title="Tangerine" aria-label="Tangerine"></button>
+                    <button type="button" class="phone-swatch" data-color="#fbcbae" style="--swatch:#fbcbae" title="Peach" aria-label="Peach"></button>
+                    <button type="button" class="phone-swatch" data-color="#e9be9d" style="--swatch:#e9be9d" title="Tan" aria-label="Tan"></button>
+                    <button type="button" class="phone-swatch" data-color="#dbccf9" style="--swatch:#dbccf9" title="Lavender" aria-label="Lavender"></button>
+                    <button type="button" class="phone-swatch" data-color="#cfbcf9" style="--swatch:#cfbcf9" title="Periwinkle" aria-label="Periwinkle"></button>
+                    <button type="button" class="phone-swatch" data-color="#eba7f9" style="--swatch:#eba7f9" title="Orchid" aria-label="Orchid"></button>
+                    <button type="button" class="phone-swatch" data-color="#b1d4b9" style="--swatch:#b1d4b9" title="Sage" aria-label="Sage"></button>
+                    <button type="button" class="phone-swatch" data-color="#a8c4b1" style="--swatch:#a8c4b1" title="Mint" aria-label="Mint"></button>
+                    <button type="button" class="phone-swatch phone-swatch-light" data-color="#fff8f2" style="--swatch:#fff8f2" title="Cream" aria-label="Cream"></button>
+                    <button type="button" class="phone-swatch" data-color="#1f2a44" style="--swatch:#1f2a44" title="Ink" aria-label="Ink"></button>
+                </div>
+            </div>
+
+            <div class="phone-studio-row phone-size-row">
+                <span class="phone-studio-label phone-size-label">Brush size</span>
+                <div class="phone-size-group" role="group" aria-label="Size">
+                    <button type="button" class="phone-size" data-size="s" title="Small">
+                        <span class="phone-size-dot phone-size-s"></span>
+                        S
+                    </button>
+                    <button type="button" class="phone-size" data-size="m" title="Medium">
+                        <span class="phone-size-dot phone-size-m"></span>
+                        M
+                    </button>
+                    <button type="button" class="phone-size" data-size="l" title="Large">
+                        <span class="phone-size-dot phone-size-l"></span>
+                        L
+                    </button>
+                </div>
+                <button type="button" class="phone-btn phone-btn-ghost phone-clear-btn" data-action="undo" disabled>
+                    Undo
+                </button>
+                <button type="button" class="phone-btn phone-btn-ghost" data-action="clear">
+                    Clear canvas
+                </button>
+            </div>
+
+            <div class="phone-canvas-wrap">
+                <canvas id="draw-canvas" width="640" height="400"></canvas>
+            </div>
+
+            <div id="draw-timer-slot" class="phone-draw-timer-slot" aria-live="polite"></div>
+        </div>
+
+        <input type="hidden" name="contribution" id="id_contribution" value="">
+        {{ formfield_errors 'contribution' }}
+
+        {{ next_button }}
+    </div>
+    <div class="phone-lab-ribbon-bottom" aria-hidden="true"></div>
+</div>
+
+<script src="{{ static 'telephone/canvas.js' }}"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        var timer = document.querySelector('.otree-timer');
+        var slot = document.getElementById('draw-timer-slot');
+        if (timer && slot) {
+            timer.classList.add('phone-draw-timer');
+            slot.appendChild(timer);
+        }
+        TelephoneCanvas.init({
+            canvasId: 'draw-canvas',
+            hiddenInputId: 'id_contribution',
+            studioId: 'draw-studio',
+        });
+    });
+</script>
+
+{{ endblock }}

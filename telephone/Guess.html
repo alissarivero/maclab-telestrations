@@ -1,0 +1,38 @@
+{{ block title }}Guess{{ endblock }}
+{{ block content }}
+
+<link rel="stylesheet" href="{{ static 'telephone/style.css' }}">
+
+<div class="phone-shell">
+    <div class="phone-lab-ribbon" aria-hidden="true"></div>
+    <div class="phone-card">
+        <p class="phone-meta">Chain from Player {{ starter_id }} · step {{ step }}</p>
+        <h2>{{ prior.label }}</h2>
+
+        {{ if prior.type == 'drawing' }}
+            <div class="phone-prior-art">
+                <img src="{{ prior.content }}" alt="Drawing to guess">
+            </div>
+        {{ else }}
+            <div class="phone-prompt-banner">{{ prior.content }}</div>
+        {{ endif }}
+
+        <div class="phone-guess-field">
+            <label for="id_contribution">Your guess</label>
+            <input type="text"
+                   name="contribution"
+                   id="id_contribution"
+                   class="form-control phone-input"
+                   required
+                   maxlength="200"
+                   autocomplete="off"
+                   placeholder="What do you think this is?">
+            {{ formfield_errors 'contribution' }}
+        </div>
+
+        {{ next_button }}
+    </div>
+    <div class="phone-lab-ribbon-bottom" aria-hidden="true"></div>
+</div>
+
+{{ endblock }}

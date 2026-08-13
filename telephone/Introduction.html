@@ -1,0 +1,28 @@
+{{ block title }}Mind &amp; Culture Lab Telestrations{{ endblock }}
+{{ block content }}
+
+<link rel="stylesheet" href="{{ static 'telephone/style.css' }}">
+
+<div class="phone-shell">
+    <div class="phone-lab-ribbon phone-lab-ribbon-wide" aria-hidden="true"></div>
+    <div class="phone-card">
+        <div class="phone-kicker">Mind &amp; Culture Lab</div>
+        <h2>Telestrations</h2>
+        <p>
+            A group game of <strong>telephone with drawings</strong>
+            — invent a phrase, sketch it, and watch it transform.
+        </p>
+        <ol class="phone-steps">
+            <li><span>Everyone invents a short phrase for someone else to draw.</span></li>
+            <li><span>The next person <strong>draws</strong> what they see.</span></li>
+            <li><span>The next person <strong>guesses</strong> what the drawing is.</span></li>
+            <li><span>Drawing and guessing keep alternating around the circle.</span></li>
+            <li><span>At the end, you’ll see how each phrase transformed!</span></li>
+        </ol>
+        <p class="phone-note">Use your mouse, trackpad, or finger to sketch.</p>
+        {{ next_button }}
+    </div>
+    <div class="phone-lab-ribbon-bottom" aria-hidden="true"></div>
+</div>
+
+{{ endblock }}
